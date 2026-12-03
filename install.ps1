@@ -20,8 +20,19 @@ if (Test-Path $settingsPath) {
     Backup $settingsPath
     $cur = [IO.File]::ReadAllText($settingsPath, $Utf8) | ConvertFrom-Json
     foreach ($p in $newSettings.PSObject.Properties) {
-        $cur | Add-Member -NotePropertyName $p.Name -NotePropertyValue $p.Value -Force
+        if ($p.Name -ne 'permissions') {
+            $cur | Add-Member -NotePropertyName $p.Name -NotePropertyValue $p.Value -Force
+        }
     }
+    # permissions.deny: union with the existing list (never drop the user's own rules)
+    if (-not $cur.PSObject.Properties['permissions']) {
+        $cur | Add-Member -NotePropertyName 'permissions' -NotePropertyValue ([pscustomobject]@{})
+    }
+    $deny = New-Object System.Collections.Generic.List[string]
+    foreach ($r in @($cur.permissions.deny) + @($newSettings.permissions.deny)) {
+        if ($r -and -not $deny.Contains([string]$r)) { $deny.Add([string]$r) }
+    }
+    $cur.permissions | Add-Member -NotePropertyName 'deny' -NotePropertyValue ([string[]]$deny) -Force
 } else {
     $cur = $newSettings
 }

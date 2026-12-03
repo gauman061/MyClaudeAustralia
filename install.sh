@@ -9,7 +9,10 @@ backup() { [ -e "$1" ] && cp "$1" "$1.bak.$(date +%Y%m%d%H%M%S)" && echo "backup
 # settings.json: 既存の設定とマージする（jq が必要）
 if [ -f "$DST/settings.json" ]; then
   backup "$DST/settings.json"
-  jq -s '.[0] * .[1]' "$DST/settings.json" "$SRC/settings.json" > "$DST/settings.json.tmp"
+  # オブジェクトは深くマージし、permissions.deny は既存のものと合わせる（上書きしない）
+  jq -s '.[0] as $a | .[1] as $b | ($a * $b)
+    | .permissions.deny = ((($a.permissions.deny // []) + ($b.permissions.deny // [])) | unique)' \
+    "$DST/settings.json" "$SRC/settings.json" > "$DST/settings.json.tmp"
   mv "$DST/settings.json.tmp" "$DST/settings.json"
 else
   cp "$SRC/settings.json" "$DST/settings.json"

@@ -18,7 +18,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 git clone https://github.com/gauman061/MyClaudeAustralia.git && cd MyClaudeAustralia && ./install.sh
 ```
 
-- 既存の `~/.claude/settings.json` とマージする
+- 既存の `~/.claude/settings.json` とマージする（`permissions.deny` は既存のルールに足すだけで、消さない）
 - 既存ファイルはバックアップを取ってから置き換える
 - `CLAUDE.md` はこのキットが管理する部分（目印の行で挟まれた部分）だけを入れ替え、自分で書いた内容には触れない。何度実行しても大丈夫で、キットを更新したら再実行すれば反映される
 
