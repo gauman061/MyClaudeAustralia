@@ -4,11 +4,21 @@ Claude Code の設定キット：メインのセッションは Sonnet、相談�
 
 ## インストール
 
-```bash
-git clone <このリポジトリ> && cd claude-setup && ./install.sh
+**Windows（PowerShell）**
+
+```powershell
+git clone https://github.com/gauman061/MyClaudeAustralia.git
+cd MyClaudeAustralia
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-- 既存の `~/.claude/settings.json` とマージする（jq が必要）
+**Mac / Linux / Git Bash**（jq が必要）
+
+```bash
+git clone https://github.com/gauman061/MyClaudeAustralia.git && cd MyClaudeAustralia && ./install.sh
+```
+
+- 既存の `~/.claude/settings.json` とマージする
 - 既存ファイルはバックアップを取ってから置き換える
 - `CLAUDE.md` は上書きせず、末尾に追記する
 

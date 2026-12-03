@@ -20,7 +20,7 @@ for f in search grep docs; do
 done
 
 # CLAUDE.md: 上書きせずに末尾へ追記する
-if ! grep -q "相談役（advisor）への相談" "$DST/CLAUDE.md" 2>/dev/null; then
+if ! grep -q "claude-setup:advisor-rules" "$DST/CLAUDE.md" 2>/dev/null; then
   [ -f "$DST/CLAUDE.md" ] && printf '\n' >> "$DST/CLAUDE.md"
   cat "$SRC/CLAUDE.md" >> "$DST/CLAUDE.md"
 fi

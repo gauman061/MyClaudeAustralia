@@ -1,3 +1,4 @@
+<!-- claude-setup:advisor-rules -->
 # 作業ルール
 
 ## 相談役（advisor）への相談
