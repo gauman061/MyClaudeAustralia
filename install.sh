@@ -19,9 +19,19 @@ for f in search grep docs; do
   backup "$DST/agents/$f.md"; cp "$SRC/agents/$f.md" "$DST/agents/$f.md"
 done
 
-# CLAUDE.md: 上書きせずに末尾へ追記する
-if ! grep -q "claude-setup:advisor-rules" "$DST/CLAUDE.md" 2>/dev/null; then
-  [ -f "$DST/CLAUDE.md" ] && printf '\n' >> "$DST/CLAUDE.md"
-  cat "$SRC/CLAUDE.md" >> "$DST/CLAUDE.md"
+# CLAUDE.md: このキットの管理ブロック（目印の行で挟まれた部分）だけを入れ替え、ほかの内容には触れない
+# 管理ブロックがまだなければ末尾に追記する。終了の目印がない旧版のブロックは、末尾まで入れ替える
+M_START='<!-- claude-setup:advisor-rules -->'
+M_END='<!-- /claude-setup:advisor-rules -->'
+CMD="$DST/CLAUDE.md"
+if [ -f "$CMD" ] && grep -qF "$M_START" "$CMD"; then
+  backup "$CMD"
+  awk -v s="$M_START" -v e="$M_END" -v f="$SRC/CLAUDE.md" '
+    $0==s { while ((getline l < f) > 0) print l; skip=1; next }
+    skip && $0==e { skip=0; next }
+    !skip { print }' "$CMD" > "$CMD.tmp" && mv "$CMD.tmp" "$CMD"
+else
+  [ -s "$CMD" ] && printf '\n' >> "$CMD"
+  cat "$SRC/CLAUDE.md" >> "$CMD"
 fi
 echo "完了。'claude' で起動し、/advisor と /agents で確認してください。"

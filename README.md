@@ -20,6 +20,6 @@ git clone https://github.com/gauman061/MyClaudeAustralia.git && cd MyClaudeAustr
 
 - 既存の `~/.claude/settings.json` とマージする
 - 既存ファイルはバックアップを取ってから置き換える
-- `CLAUDE.md` は上書きせず、末尾に追記する
+- `CLAUDE.md` はこのキットが管理する部分（目印の行で挟まれた部分）だけを入れ替え、自分で書いた内容には触れない。何度実行しても大丈夫で、キットを更新したら再実行すれば反映される
 
 インストール後は `claude` を起動し、`/advisor` と `/agents` で設定を確認する。

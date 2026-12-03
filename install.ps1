@@ -34,14 +34,25 @@ foreach ($f in 'search', 'grep', 'docs') {
     Copy-Item (Join-Path $Src "agents\$f.md") $target -Force
 }
 
-# CLAUDE.md: append once, never overwrite
+# CLAUDE.md: replace only this kit's managed block (between the marker lines); leave everything else alone.
+# If there is no block yet, append it. An old block without the end marker is replaced through end of file.
 $claudeMd = Join-Path $Dst 'CLAUDE.md'
-$rules = [IO.File]::ReadAllText((Join-Path $Src 'CLAUDE.md'), $Utf8)
+$rules = [IO.File]::ReadAllText((Join-Path $Src 'CLAUDE.md'), $Utf8).TrimEnd()
+$mStart = '<!-- claude-setup:advisor-rules -->'
+$mEnd = '<!-- /claude-setup:advisor-rules -->'
 $existing = ''
 if (Test-Path $claudeMd) { $existing = [IO.File]::ReadAllText($claudeMd, $Utf8) }
-if ($existing -notmatch 'claude-setup:advisor-rules') {
-    if ($existing) { $existing = $existing.TrimEnd() + "`r`n`r`n" }
-    [IO.File]::WriteAllText($claudeMd, $existing + $rules, $Utf8)
+$i = $existing.IndexOf($mStart)
+if ($i -ge 0) {
+    Backup $claudeMd
+    $j = $existing.IndexOf($mEnd, $i)
+    if ($j -ge 0) { $after = $existing.Substring($j + $mEnd.Length) } else { $after = "`r`n" }
+    $out = $existing.Substring(0, $i) + $rules + $after
+} elseif ($existing.Trim()) {
+    $out = $existing.TrimEnd() + "`r`n`r`n" + $rules + "`r`n"
+} else {
+    $out = $rules + "`r`n"
 }
+[IO.File]::WriteAllText($claudeMd, $out, $Utf8)
 
 Write-Host "Done. Start 'claude' and check with /advisor and /agents."
